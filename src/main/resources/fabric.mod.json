@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "flyk",
+  "version": "${version}",
+  "name": "FlyK",
+  "description": "Simple K-toggle flight for singleplayer worlds.",
+  "authors": ["kotigr"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.kotigr.flyk.FlyKClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
