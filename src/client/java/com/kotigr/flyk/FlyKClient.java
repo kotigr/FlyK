@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public final class FlyKClient implements ClientModInitializer {
-    private static final String CATEGORY = "category.flyk";
     private static KeyMapping toggleKey;
     private static boolean enabled = false;
 
@@ -24,39 +23,37 @@ public final class FlyKClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null) {
+                enabled = false;
+                return;
+            }
+
+            var abilities = client.player.getAbilities();
+
             while (toggleKey.consumeClick()) {
-                // Deliberately limit this flight toggle to a local singleplayer world.
-                if (client.player == null || !client.hasSingleplayerServer()) {
+                // Only fly when the world/server has granted flight permission.
+                if (!abilities.mayfly) {
                     enabled = false;
+                    client.player.displayClientMessage(
+                            Component.literal("FlyK: сервер не разрешил полёт"),
+                            true
+                    );
                     continue;
                 }
 
                 enabled = !enabled;
-                applyFlight(client);
+                abilities.flying = enabled;
                 client.player.displayClientMessage(
                         Component.literal("FlyK: " + (enabled ? "ON" : "OFF")),
                         true
                 );
             }
 
-            if (client.player == null || !client.hasSingleplayerServer()) {
+            // Stop the toggle if the server revokes flight permission.
+            if (enabled && !abilities.mayfly) {
                 enabled = false;
-                return;
-            }
-
-            if (enabled) {
-                applyFlight(client);
+                abilities.flying = false;
             }
         });
-    }
-
-    private static void applyFlight(Minecraft client) {
-        if (client.player == null) return;
-        var abilities = client.player.getAbilities();
-        abilities.mayfly = enabled;
-        abilities.flying = enabled;
-        if (!enabled) {
-            abilities.flying = false;
-        }
     }
 }
